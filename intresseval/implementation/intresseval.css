@@ -1,19 +1,19 @@
 /* ==========================================================================
-   Ampy · Intresseval i kontaktformuläret · riktning C (rullgardin, flera val)
-   LÅST 2026-11-30. Design: julius447/Ampy-main-form → intresseval/c/
-   Ladda BARA på startsidan (page-id 15417) och /kontakt/ (page-id 17138).
-   Hör ihop med intresseval.js. Fältet i Bricks = vanligt kryssrutefält med
-   alternativen Elservice / Laddbox / Elcentral / Batterilagring.
+   Ampy · Service selection in the contact form · direction C (dropdown, multiple choice)
+   LOCKED 2026-11-30. Design: julius447/Ampy-main-form → intresseval/c/
+   Load ONLY on the homepage (page-id 15417) and /kontakt/ (page-id 17138).
+   Works together with intresseval.js. The field in Bricks is a regular
+   checkbox field with the options Elservice / Laddbox / Elcentral / Batterilagring.
    ========================================================================== */
 
-/* Innan skriptet har kört: reservera fältets höjd så att formuläret inte hoppar. */
+/* Before the script has run: reserve the field's height so the form doesn't jump. */
 [data-mf="formpane"] .brxe-form .form-group:has(input[type="checkbox"][value="Elcentral"]):not(.mfi-c) .options-wrapper{
   visibility:hidden;height:5.52rem;overflow:hidden;margin:0!important;padding:0!important}
 
 [data-mf="formpane"] .brxe-form .form-group.mfi-c{width:100%!important;flex:0 0 100%!important}
 [data-mf="formpane"] .mfi-c .mfi-ctl{position:relative;width:100%}
 
-/* Stängt fält: samma mått och yta som formulärets övriga fält */
+/* Closed field: same size and surface as the form's other fields */
 [data-mf="formpane"] .mfi-c .mfi-field{display:flex;align-items:center;gap:.8rem;height:5.52rem;padding:0 4.4rem 0 1.2rem;
   background:#f7f7f7;border:2px solid transparent;border-radius:.8rem;cursor:pointer;position:relative;transition:border-color .15s,box-shadow .15s}
 [data-mf="formpane"] .mfi-c .mfi-field:hover{border-color:#dcdcdc}
@@ -22,7 +22,7 @@
 [data-mf="formpane"] .mfi-c .mfi-ph{padding-left:.6rem;font-size:1.6rem;color:#757575;white-space:nowrap}
 [data-mf="formpane"] .mfi-c .mfi-ph[hidden]{display:none}
 
-/* Valda tjänster som etiketter i fältet */
+/* Selected services as tags inside the field */
 [data-mf="formpane"] .mfi-c .mfi-tags{display:flex;align-items:center;gap:.6rem;flex:1;min-width:0;overflow:hidden}
 [data-mf="formpane"] .mfi-c .mfi-tags:empty{display:none}
 [data-mf="formpane"] .mfi-c .mfi-tag{display:inline-flex;align-items:center;gap:.4rem;flex:none;height:3.2rem;padding:0 .4rem 0 1rem;
@@ -37,7 +37,7 @@
 [data-mf="formpane"] .mfi-c .mfi-toggle svg{transition:transform .2s}
 [data-mf="formpane"] .mfi-c.is-open .mfi-toggle svg{transform:rotate(180deg)}
 
-/* Utfälld lista */
+/* Open list */
 [data-mf="formpane"] .mfi-c .mfi-panel{position:absolute;top:calc(100% + .8rem);left:0;right:0;z-index:30;padding:.4rem 0;
   background:#fff;border:1px solid #ececec;border-radius:.8rem;box-shadow:0 10px 15px -3px rgb(0 0 0 / .10),0 4px 6px -4px rgb(0 0 0 / .10)}
 [data-mf="formpane"] .mfi-c .mfi-panel[hidden]{display:none!important}
@@ -50,7 +50,7 @@
   font-size:1.5rem!important;font-weight:400!important;color:#171717!important;line-height:1.2!important;cursor:pointer;
   width:auto!important;height:auto!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
 
-/* Kryssrutor: teal när ikryssad, rund för "Välj alla" */
+/* Checkboxes: teal when checked, round for "Välj alla" (select all) */
 [data-mf="formpane"] .brxe-form .mfi-c .mfi-panel input[type=checkbox]{appearance:none;-webkit-appearance:none;flex:none;width:2.2rem!important;height:2.2rem!important;
   margin:0!important;padding:0!important;position:static!important;opacity:1!important;
   border:1.5px solid #8b8b8b!important;border-radius:.4rem!important;background:#fff no-repeat center/1.6rem!important;box-shadow:none!important;cursor:pointer;
@@ -60,11 +60,11 @@
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")!important}
 [data-mf="formpane"] .brxe-form .mfi-c .mfi-panel input[type=checkbox]:focus-visible{outline:none;box-shadow:0 0 0 3px rgb(0 169 145 / .30)!important}
 
-/* Felmeddelande när inget är valt */
+/* Error message when nothing is selected */
 [data-mf="formpane"] .mfi-c .mfi-err{margin:.6rem 0 0!important;font-size:1.4rem;color:#d64545}
 [data-mf="formpane"] .mfi-c .mfi-err[hidden]{display:none}
 
-/* Mobil: de tre stegen under formuläret i stället för över (Julius 2026-11-30) */
+/* Mobile: the three steps below the form instead of above it (Julius 2026-11-30) */
 @media (max-width:768px){
   [data-mf="card"] [data-mf="photo"]{display:contents!important}
   [data-mf="card"] .main-contact__info{padding:44px 20px 0;margin-bottom:36px;order:0;width:auto!important;align-self:stretch;box-sizing:border-box}

@@ -1,64 +1,64 @@
-# Implementation: intresseval i kontaktformuläret
+# Implementation: service selection in the contact form
 
-Till: Chris · Låst design 2026-11-30 · Repo: julius447/Ampy-main-form → `intresseval/`
+For: Chris · Design locked 2026-11-30 · Repo: julius447/Ampy-main-form → `intresseval/`
 
-| Vad | Var |
+| What | Where |
 |---|---|
-| Låst design (klickbar) | https://julius447.github.io/Ampy-main-form/intresseval/c/ |
-| Färdig kod mot riktigt Bricks-fält (klickbar) | https://julius447.github.io/Ampy-main-form/intresseval/implementation/forhandsvisning/ |
+| Locked design (clickable) | https://julius447.github.io/Ampy-main-form/intresseval/c/ |
+| Production code on a real Bricks checkbox field (clickable) | https://julius447.github.io/Ampy-main-form/intresseval/implementation/preview/ |
 | CSS | `intresseval/implementation/intresseval.css` |
 | JS | `intresseval/implementation/intresseval.js` |
-| Nuvarande formulär (1:1-kopia av live) | https://julius447.github.io/Ampy-main-form/intresseval/clone/ |
+| Current form (1:1 copy of live) | https://julius447.github.io/Ampy-main-form/intresseval/clone/ |
 
-## 1. Omfattning: bara två sidor
+## 1. Scope: two pages only
 
-- **Ja:** startsidan (page-id **15417**) och `/kontakt/` (page-id **17138**).
-- **Nej:** alla tjänste-, produkt- och pSEO-sidor. Deras formulär ska vara exakt som i dag (mätningen där bygger på det).
+- **Yes:** homepage (page-id **15417**) and `/kontakt/` (page-id **17138**).
+- **No:** all service, product and pSEO pages. Their form must stay exactly as today (the tracking there depends on it).
 
-**Viktigt:** formuläret är i dag samma element överallt. Startsidan, /kontakt/, /elservice/elcentral/, /laddbox/ och /batterilagring/ har alla `brxe-imeimm` i sektionen `#mainform` (kontrollerat 2026-11-30). Ändrar du det delade formuläret ändras alla sidor. Gör så här:
+**Important:** today the form is the same element everywhere. The homepage, /kontakt/, /elservice/elcentral/, /laddbox/ and /batterilagring/ all have `brxe-imeimm` inside the `#mainform` section (checked 2026-11-30). Editing the shared form changes every page. Do this instead:
 
-1. Duplicera sektionen/mallen `#mainform` till t.ex. "Main form – intresseval".
-2. Använd kopian på startsidan och /kontakt/. Alla andra sidor behåller originalet.
-3. Kontrollera efteråt att en tjänstesida (t.ex. /laddbox/) inte har fått fältet.
+1. Duplicate the `#mainform` section/template, e.g. "Main form – service selection".
+2. Use the copy on the homepage and /kontakt/. All other pages keep the original.
+3. Afterwards, check that a service page (e.g. /laddbox/) did not get the field.
 
-## 2. Fältet i Bricks
+## 2. The field in Bricks
 
-Lägg till ett fält i kopians formulär, **ovanför Meddelande**:
+Add one field to the copied form, **above Meddelande**:
 
-| Inställning | Värde |
+| Setting | Value |
 |---|---|
-| Typ | Checkbox |
+| Type | Checkbox |
 | Label | `Vad vill du ha hjälp med?` |
-| Alternativ (i denna ordning, exakt stavning) | `Elservice` · `Laddbox` · `Elcentral` · `Batterilagring` |
-| Required | Ja (skriptet tar bort webbläsarens "alla måste kryssas" och kräver i stället minst ett val) |
-| Bredd | 100 % |
+| Options (in this order, exact spelling) | `Elservice` · `Laddbox` · `Elcentral` · `Batterilagring` |
+| Required | Yes (the script removes the browser's "every box must be ticked" behaviour and requires at least one choice instead) |
+| Width | 100% |
 
-Skriptet hittar fältet självt (kryssrutefältet vars alternativ är de fyra tjänsterna). Ingen klass eller ID behövs.
+The script finds the field on its own (the checkbox field whose options are the four services). No class or ID needed.
 
 ## 3. FluentSnippets
 
-Två snippets, **villkor: bara page-id 15417 och 17138**:
+Two snippets, **condition: page-id 15417 and 17138 only**:
 
-- `intresseval.css` → CSS-snippet, i head.
-- `intresseval.js` → JS-snippet, i footer.
+- `intresseval.css` → CSS snippet, in head.
+- `intresseval.js` → JS snippet, in footer.
 
-CSS:en innehåller också mobiländringen: på mobil (≤768 px) ligger de tre stegen ("Skicka in dina uppgifter" …) **under** formuläret i stället för över. Det är bara CSS, inget flyttas i Bricks.
+The CSS also contains the mobile change: on mobile (≤768px) the three steps ("Skicka in dina uppgifter" …) sit **below** the form instead of above it. CSS only, nothing moves in Bricks.
 
-## 4. Vad som skickas
+## 4. What gets submitted
 
-Bricks skickar kryssrutorna som vanligt, en lista med de valda texterna, t.ex. `["Laddbox", "Elcentral"]`. Lägg till fältet i formulärets action (webhook/CRM) under ett tydligt namn, förslag: `intresse`. Mappningen i CRM:et beskrivs i `03-CRM-MAPPNING.md`.
+Bricks submits the checkboxes as usual: a list of the selected labels, e.g. `["Laddbox", "Elcentral"]`. Add the field to the form action (webhook/CRM) under a clear key, suggested: `intresse`. The CRM mapping is described in `03-CRM-MAPPING.md`.
 
-## 5. Testlista före live
+## 5. Test checklist before going live
 
-- [ ] Startsidan och /kontakt/ visar fältet. /laddbox/, /elservice/elcentral/, /batterilagring/ och en pSEO-sida gör det **inte**.
-- [ ] Dator: fältet ser ut som den låsta designen (c/). Listan fälls ut, etiketterna visas i fältet, × tar bort, "Välj alla" fungerar.
-- [ ] Mobil (390 px): fältet är lika brett som adressfältet. De tre stegen ligger under formuläret. Inget går utanför skärmen.
-- [ ] Skicka utan val: formuläret stoppas, texten "Välj minst en tjänst." visas och listan öppnas.
-  (Skriptet stoppar submit i capture-fasen före Bricks. Testa att det fungerar med Bricks formulärskript på riktigt.)
-- [ ] Skicka med ett val och med flera val: CRM:et tar emot `intresse` med rätt värden.
-- [ ] Mätningen är oförändrad: lead-händelsen skickas **en** gång per inskick (jämför med i dag).
-- [ ] Testleads raderas efteråt.
+- [ ] Homepage and /kontakt/ show the field. /laddbox/, /elservice/elcentral/, /batterilagring/ and one pSEO page do **not**.
+- [ ] Desktop: the field matches the locked design (c/). The list opens, tags show in the field, × removes, "Välj alla" works.
+- [ ] Mobile (390px): the field is as wide as the address field. The three steps sit below the form. No horizontal scroll.
+- [ ] Submit with nothing selected: the form is stopped, "Välj minst en tjänst." shows and the list opens.
+  (The script stops submit in the capture phase, before Bricks. Test that this works with Bricks' form script on the real site.)
+- [ ] Submit with one choice and with several: the CRM receives `intresse` with the right values.
+- [ ] Tracking unchanged: the lead event fires **once** per submission (compare with today).
+- [ ] Delete the test leads afterwards.
 
-## 6. Tillgänglighet (redan byggt)
+## 6. Accessibility (already built)
 
-Riktiga kryssrutor (Bricks egna), knappen har `aria-expanded`, Esc stänger och fokus går tillbaka, klick utanför stänger, × har "Ta bort [tjänst]" som etikett, felet läses upp (`role="alert"`).
+Real checkboxes (Bricks' own), the toggle has `aria-expanded`, Esc closes and returns focus, clicking outside closes, × has "Ta bort [service]" as its label, the error is announced (`role="alert"`).

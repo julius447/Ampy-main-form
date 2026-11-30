@@ -238,8 +238,8 @@ def bygg_forhandsvisning():
     s = s[:i] + bricks_kryssrutefalt() + s[i:]
     s = s.replace("</head>", '<link rel="stylesheet" href="../intresseval.css">\n</head>', 1)
     s = s.replace("</body>", '<script src="../intresseval.js"></script>\n</body>', 1)
-    s = re.sub(r"<title>.*?</title>", "<title>Produktionskoden · intresseval (Bricks-fält)</title>", s, count=1)
-    out = ROOT / "implementation/forhandsvisning/index.html"
+    s = re.sub(r"<title>.*?</title>", "<title>Production code preview · service selection (Bricks checkbox field)</title>", s, count=1)
+    out = ROOT / "implementation/preview/index.html"
     out.parent.mkdir(parents=True, exist_ok=True); out.write_text(s, encoding="utf-8")
     print("skrev", out.relative_to(ROOT))
 
