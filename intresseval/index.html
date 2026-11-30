@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intresseval i kontaktformuläret</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#171717;--muted:#545454;--line:#e6e6e6;--bg:#f6f8fb;--card:#fff;--teal:#00a991}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Outfit,system-ui,sans-serif;line-height:1.5}
+main{max-width:980px;margin:0 auto;padding:48px 16px 64px}
+h1{font-size:30px;font-weight:600;margin:0 0 8px}
+p.lead{color:var(--muted);margin:0 0 32px;max-width:640px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+a.card{display:block;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;color:inherit;text-decoration:none;transition:border-color .15s}
+a.card:hover{border-color:var(--teal)}
+.tag{font-size:13px;font-weight:600;color:var(--teal);letter-spacing:.04em}
+h2{font-size:19px;font-weight:600;margin:6px 0 8px}
+.card p{margin:0;color:var(--muted);font-size:15px}
+.base{margin-top:24px;font-size:15px;color:var(--muted)}
+.base a{color:var(--ink)}
+@media (max-width:760px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<h1>Intresseval i kontaktformuläret</h1>
+<p class="lead">Tre riktningar för att låta kunden välja Elservice, Laddbox, Batterilagring eller Elcentral. Allt annat i formuläret är en 1:1-kopia av ampy.se/kontakt (30 nov 2026). Klicka i valen, de fungerar.</p>
+<div class="grid">
+  <a class="card" href="a/"><div class="tag">A</div><h2>Knapprad, flera val</h2><p>Fyra knappar överst. Kunden kan välja flera. Ser ut som fälten i övrigt. +101 px på desktop.</p></a>
+  <a class="card" href="b/"><div class="tag">B</div><h2>Ikonkort, ett val</h2><p>Fyra kort med ikon överst. Tydligast och mest visuellt. +137 px på desktop.</p></a>
+  <a class="card" href="c/"><div class="tag">C</div><h2>Rullgardin, ett val</h2><p>Ett fält "Välj tjänst" ovanför meddelandet. Minst förändring av designen. +104 px på desktop.</p></a>
+</div>
+<p class="base">Jämför med <a href="clone/">nuvarande formulär (1:1-kopia)</a>.</p>
+</main>
+</body>
+</html>

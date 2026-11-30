@@ -1,0 +1,142 @@
+#!/usr/bin/env python3
+"""Bygger tre riktningar för intressevalet ur 1:1-klonen av ampy.se/kontakt.
+
+clone/index.html = live-sektionen #mainform, oförändrad (mätt: kort 769 px, formulär 495 px
+vid 1280 px, samma som live 2026-11-30). Varje riktning lägger BARA till ett fält + sin CSS.
+Inget annat i formuläret ändras.
+
+Fältets markup följer Bricks nativa formulär (radio/checkbox = ul.options-wrapper > li >
+input + label, select = select), så CSS:en går att lägga på Bricks egna fält senare.
+"""
+import pathlib, re
+
+ROOT = pathlib.Path(__file__).parent
+CLONE = (ROOT / "clone/index.html").read_text(encoding="utf-8")
+
+TJANSTER = [  # Julius ordning 2026-11-30
+    ("elservice", "Elservice"),
+    ("laddbox", "Laddbox"),
+    ("batterilagring", "Batterilagring"),
+    ("elcentral", "Elcentral"),
+]
+
+# Linjeikoner i samma stil som stegikonerna på sidan (24-ruta, stroke 1.6, runda ändar).
+IKON = {
+    "elservice": '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
+    "laddbox": '<rect x="5" y="2.5" width="10" height="19" rx="2.5"/><path d="M10.6 7.5 8.6 11h3l-2 3.5"/><path d="M15 9h2a2 2 0 0 1 2 2v5.5a1.5 1.5 0 0 0 3 0V8l-2-2"/>',
+    "batterilagring": '<rect x="6" y="4.5" width="12" height="17" rx="2.5"/><path d="M10 2h4"/><path d="M12.8 9 10.5 13h3l-2.3 4"/>',
+    "elcentral": '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8v3M12 8v3M16 8v3"/><path d="M8 15h8"/>',
+}
+
+def svg(key, size=22):
+    return (f'<svg class="mfi-ico" xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}" '
+            f'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" '
+            f'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{IKON[key]}</svg>')
+
+CHECK = ('<svg class="mfi-check" xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" '
+         'fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" '
+         'aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>')
+
+# Gemensamt: dölj själva radioknappen men behåll den fokuserbar (tangentbord + skärmläsare).
+BAS_CSS = """
+[data-mf="formpane"] .brxe-form .form-group.mfi{width:100%!important;flex:0 0 100%!important}
+[data-mf="formpane"] .mfi .options-wrapper{width:100%;list-style:none!important;margin:0!important;padding:0!important}
+[data-mf="formpane"] .mfi .options-wrapper li{display:block!important;width:100%;margin:0!important;padding:0!important;position:relative}
+[data-mf="formpane"] .mfi .options-wrapper input{position:absolute!important;opacity:0!important;width:1px!important;height:1px!important;margin:0!important;padding:0!important;pointer-events:none}
+[data-mf="formpane"] .mfi .mfi-hint{font-weight:300;color:#545454}
+"""
+
+# ---------- A: fyra knappar på en rad, flera val ----------
+A_CSS = BAS_CSS + """
+[data-mf="formpane"] .mfi-a .options-wrapper{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:.8rem}
+[data-mf="formpane"] .brxe-form .mfi-a .options-wrapper label{
+  display:flex!important;width:100%;align-items:center;justify-content:center;gap:.6rem;
+  height:5.2rem;margin:0!important;padding:0 .8rem!important;cursor:pointer;
+  background:#f7f7f7;border:2px solid transparent;border-radius:.8rem;
+  font-size:1.5rem!important;font-weight:500!important;color:#171717!important;line-height:1.2!important;
+  white-space:nowrap;transition:border-color .15s,background-color .15s,box-shadow .15s}
+[data-mf="formpane"] .brxe-form .mfi-a .options-wrapper label:hover{border-color:#dcdcdc!important}
+[data-mf="formpane"] .mfi-a .mfi-check{display:none;color:#fff;background:#00a991;border-radius:50%;padding:2px;width:16px;height:16px;flex:none}
+[data-mf="formpane"] .brxe-form .mfi-a input:checked+label{background:#fff!important;border-color:#00a991!important}
+[data-mf="formpane"] .mfi-a input:checked+label .mfi-check{display:block}
+[data-mf="formpane"] .mfi-a input:focus-visible+label{box-shadow:0 0 0 3px rgb(0 169 145 / .30)}
+@media (max-width:768px){[data-mf="formpane"] .mfi-a .options-wrapper{grid-template-columns:repeat(2,1fr)}}
+"""
+
+def falt_a():
+    lis = "".join(
+        f'<li><input type="checkbox" id="mfi-a-{k}" name="intresse[]" value="{n}">'
+        f'<label for="mfi-a-{k}">{CHECK}{n}</label></li>' for k, n in TJANSTER)
+    return ('<div class="form-group mfi mfi-a" role="group" aria-labelledby="mfi-a-lbl">'
+            '<label id="mfi-a-lbl" class="required">Vad vill du ha hjälp med? <span class="mfi-hint">Välj en eller flera</span></label>'
+            f'<ul class="options-wrapper">{lis}</ul></div>')
+
+# ---------- B: ikonkort, ett val ----------
+B_CSS = BAS_CSS + """
+[data-mf="formpane"] .mfi-b .options-wrapper{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:.8rem}
+[data-mf="formpane"] .brxe-form .mfi-b .options-wrapper label{
+  display:flex!important;width:100%;flex-direction:column;align-items:center;justify-content:center;gap:.8rem;
+  height:8.8rem;margin:0!important;padding:0 .6rem!important;cursor:pointer;position:relative;
+  background:#f7f7f7;border:2px solid transparent;border-radius:.8rem;
+  font-size:1.4rem!important;font-weight:500!important;color:#171717!important;line-height:1.2!important;
+  text-align:center;transition:border-color .15s,background-color .15s,box-shadow .15s}
+[data-mf="formpane"] .mfi-b .mfi-ico{color:#4d4d4d;transition:color .15s}
+[data-mf="formpane"] .brxe-form .mfi-b .options-wrapper label:hover{border-color:#dcdcdc!important}
+[data-mf="formpane"] .mfi-b .mfi-check{position:absolute;top:.7rem;right:.7rem;display:none;color:#fff;background:#00a991;border-radius:50%;padding:2px;width:16px;height:16px}
+[data-mf="formpane"] .brxe-form .mfi-b input:checked+label{background:#fff!important;border-color:#00a991!important}
+[data-mf="formpane"] .mfi-b input:checked+label .mfi-ico{color:#00a991}
+[data-mf="formpane"] .mfi-b input:checked+label .mfi-check{display:block}
+[data-mf="formpane"] .mfi-b input:focus-visible+label{box-shadow:0 0 0 3px rgb(0 169 145 / .30)}
+@media (max-width:768px){
+  [data-mf="formpane"] .mfi-b .options-wrapper{grid-template-columns:repeat(2,1fr)}
+  [data-mf="formpane"] .brxe-form .mfi-b .options-wrapper label{flex-direction:row;justify-content:flex-start;height:5.6rem;padding:0 1.2rem!important;gap:1rem;text-align:left}
+  [data-mf="formpane"] .mfi-b .mfi-check{top:.5rem;right:.5rem;width:14px;height:14px}
+}
+"""
+
+def falt_b():
+    lis = "".join(
+        f'<li><input type="radio" id="mfi-b-{k}" name="intresse" value="{n}" required>'
+        f'<label for="mfi-b-{k}">{CHECK}{svg(k)}<span>{n}</span></label></li>' for k, n in TJANSTER)
+    return ('<div class="form-group mfi mfi-b" role="radiogroup" aria-labelledby="mfi-b-lbl">'
+            '<label id="mfi-b-lbl" class="required">Vad vill du ha hjälp med?</label>'
+            f'<ul class="options-wrapper">{lis}</ul></div>')
+
+# ---------- C: rullgardin i fältrytmen, ett val ----------
+C_CSS = BAS_CSS + """
+[data-mf="formpane"] .brxe-form .mfi-c select{
+  width:100%;height:5.52rem;margin:0!important;padding:0 4.4rem 0 1.8rem!important;
+  background:#f7f7f7 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%234d4d4d' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 1.6rem center;
+  border:2px solid transparent;border-radius:.8rem;appearance:none;-webkit-appearance:none;cursor:pointer;
+  font:inherit;font-size:1.6rem!important;line-height:1.2!important;color:#171717}
+[data-mf="formpane"] .brxe-form .mfi-c select:invalid{color:#757575}
+[data-mf="formpane"] .brxe-form .mfi-c select:focus{outline:none;border-color:#00a991;box-shadow:0 0 0 3px rgb(0 169 145 / .30);background-color:#fff}
+"""
+
+def falt_c():
+    opts = "".join(f'<option value="{n}">{n}</option>' for _, n in TJANSTER)
+    return ('<div class="form-group mfi mfi-c">'
+            '<label for="mfi-c-sel" class="required">Vad vill du ha hjälp med?</label>'
+            f'<select id="mfi-c-sel" name="intresse" required><option value="" disabled selected>Välj tjänst</option>{opts}</select></div>')
+
+FORNAMN = '<div class="form-group" role="group">\n\t\t\t\t<label for="form-field-ab2be6"'
+MEDDELANDE_LABEL = '<label for="form-field-c600d6"'
+
+def bygg(slug, titel, css, falt, fore):
+    s = CLONE
+    if fore == "forst":
+        i = s.index(FORNAMN)
+    else:  # före meddelandefältets form-group
+        j = s.index(MEDDELANDE_LABEL)
+        i = s.rindex('<div class="form-group"', 0, j)
+    s = s[:i] + falt + s[i:]
+    s = s.replace("</head>", f"<style id=\"mfi-{slug}\">{css}</style>\n</head>", 1)
+    s = re.sub(r"<title>.*?</title>", f"<title>{titel}</title>", s, count=1)
+    out = ROOT / slug / "index.html"
+    out.parent.mkdir(exist_ok=True)
+    out.write_text(s, encoding="utf-8")
+    print("skrev", out.relative_to(ROOT))
+
+bygg("a", "A · Knapprad, flera val – kontaktformuläret", A_CSS, falt_a(), "forst")
+bygg("b", "B · Ikonkort, ett val – kontaktformuläret", B_CSS, falt_b(), "forst")
+bygg("c", "C · Rullgardin – kontaktformuläret", C_CSS, falt_c(), "meddelande")
