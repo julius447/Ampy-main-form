@@ -13,11 +13,11 @@ import pathlib, re
 ROOT = pathlib.Path(__file__).parent
 CLONE = (ROOT / "clone/index.html").read_text(encoding="utf-8")
 
-TJANSTER = [  # Julius ordning 2026-11-30
+TJANSTER = [  # Julius ordning, LÅST 2026-11-30 (riktning C vald)
     ("elservice", "Elservice"),
     ("laddbox", "Laddbox"),
-    ("batterilagring", "Batterilagring"),
     ("elcentral", "Elcentral"),
+    ("batterilagring", "Batterilagring"),
 ]
 
 # Linjeikoner i samma stil som stegikonerna på sidan (24-ruta, stroke 1.6, runda ändar).
@@ -220,3 +220,27 @@ def bygg(slug, titel, css, falt, fore, js=""):
 bygg("a", "A · Knapprad, flera val – kontaktformuläret", A_CSS, falt_a(), "meddelande")
 bygg("b", "B · Ikonkort, ett val – kontaktformuläret", B_CSS, falt_b(), "meddelande")
 bygg("c", "C · Rullgardin, flera val – kontaktformuläret", C_CSS, falt_c(), "meddelande", C_JS)
+
+# ---------- Produktionskoden: förhandsvisning med Bricks nativa kryssrutefält ----------
+# implementation/intresseval.css + .js gör om fältet till rullgardinen. Den här sidan visar
+# att produktionskoden ger samma resultat som c/ (den låsta designen).
+def bricks_kryssrutefalt():
+    lis = "".join(
+        f'<li><input type="checkbox" id="form-field-intrss-{i}" name="form-field-intrss[]" value="{n}" required>'
+        f'<label for="form-field-intrss-{i}">{n}</label></li>' for i, (_, n) in enumerate(TJANSTER))
+    return ('<div class="form-group" role="group" aria-labelledby="label-intrss">'
+            '<label id="label-intrss" class="required">Vad vill du ha hjälp med?</label>'
+            f'<ul class="options-wrapper">{lis}</ul></div>')
+
+def bygg_forhandsvisning():
+    s = CLONE
+    j = s.index(MEDDELANDE_LABEL); i = s.rindex('<div class="form-group"', 0, j)
+    s = s[:i] + bricks_kryssrutefalt() + s[i:]
+    s = s.replace("</head>", '<link rel="stylesheet" href="../intresseval.css">\n</head>', 1)
+    s = s.replace("</body>", '<script src="../intresseval.js"></script>\n</body>', 1)
+    s = re.sub(r"<title>.*?</title>", "<title>Produktionskoden · intresseval (Bricks-fält)</title>", s, count=1)
+    out = ROOT / "implementation/forhandsvisning/index.html"
+    out.parent.mkdir(parents=True, exist_ok=True); out.write_text(s, encoding="utf-8")
+    print("skrev", out.relative_to(ROOT))
+
+bygg_forhandsvisning()
