@@ -102,27 +102,97 @@ def falt_b():
             '<label id="mfi-b-lbl" class="required">Vad vill du ha hjälp med?</label>'
             f'<ul class="options-wrapper">{lis}</ul></div>')
 
-# ---------- C: rullgardin i fältrytmen, ett val ----------
+# ---------- C: flervalsrullgardin i Sveasolars mönster, flera val ----------
+# Stängd: fältet visar valda tjänster som etiketter med ×. Öppen: vit lista med kryssrutor,
+# "Välj alla" överst. Ett dolt <select multiple> bär värdet (det är det som skickas).
+X_SVG = ('<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" '
+         'stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>')
+
 C_CSS = BAS_CSS + """
-[data-mf="formpane"] .brxe-form .mfi-c select{
-  width:100%;height:5.52rem;margin:0!important;padding:0 4.4rem 0 1.8rem!important;
-  background:#f7f7f7 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%234d4d4d' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 1.6rem center;
-  border:2px solid transparent;border-radius:.8rem;appearance:none;-webkit-appearance:none;cursor:pointer;
-  font:inherit;font-size:1.6rem!important;line-height:1.2!important;color:#171717}
-[data-mf="formpane"] .brxe-form .mfi-c select:invalid{color:#757575}
-[data-mf="formpane"] .brxe-form .mfi-c select:focus{outline:none;border-color:#00a991;box-shadow:0 0 0 3px rgb(0 169 145 / .30);background-color:#fff}
+[data-mf="formpane"] .mfi-c .mfi-ctl{position:relative}
+[data-mf="formpane"] .mfi-c select{position:absolute!important;opacity:0!important;width:1px!important;height:1px!important;pointer-events:none;left:0;bottom:0}
+[data-mf="formpane"] .mfi-c .mfi-field{display:flex;align-items:center;gap:.8rem;height:5.52rem;padding:0 4.4rem 0 1.2rem;
+  background:#f7f7f7;border:2px solid transparent;border-radius:.8rem;cursor:pointer;position:relative;transition:border-color .15s,box-shadow .15s}
+[data-mf="formpane"] .mfi-c .mfi-field:hover{border-color:#dcdcdc}
+[data-mf="formpane"] .mfi-c.is-open .mfi-field,[data-mf="formpane"] .mfi-c .mfi-field:focus-within{border-color:#00a991;box-shadow:0 0 0 3px rgb(0 169 145 / .30)}
+[data-mf="formpane"] .mfi-c .mfi-ph{padding-left:.6rem;font-size:1.6rem;color:#757575;white-space:nowrap}
+[data-mf="formpane"] .mfi-c .mfi-tags{display:flex;align-items:center;gap:.6rem;flex:1;min-width:0;overflow:hidden}
+[data-mf="formpane"] .mfi-c .mfi-tags:empty{display:none}
+[data-mf="formpane"] .mfi-c .mfi-tag{display:inline-flex;align-items:center;gap:.4rem;flex:none;height:3.2rem;padding:0 .4rem 0 1rem;
+  background:#fff;border-radius:.4rem;font-size:1.4rem;font-weight:400;color:#171717;line-height:1;white-space:nowrap}
+[data-mf="formpane"] .mfi-c .mfi-tag[hidden]{display:none}
+[data-mf="formpane"] .mfi-c .mfi-more{padding:0 1rem}
+[data-mf="formpane"] .brxe-form .mfi-c .mfi-tag button{display:grid;place-items:center;width:2.4rem;height:2.4rem;margin:0;padding:0!important;
+  border:0;border-radius:.4rem;background:transparent!important;color:#4d4d4d;cursor:pointer;min-height:0!important}
+[data-mf="formpane"] .brxe-form .mfi-c .mfi-tag button:hover{background:#f0f0f0!important;color:#171717}
+[data-mf="formpane"] .brxe-form .mfi-c .mfi-toggle{position:absolute;top:0;right:0;bottom:0;width:4.4rem;display:grid;place-items:center;
+  margin:0;padding:0!important;border:0;background:transparent!important;color:#4d4d4d;cursor:pointer;outline:none;min-height:0!important}
+[data-mf="formpane"] .mfi-c .mfi-toggle svg{transition:transform .2s}
+[data-mf="formpane"] .mfi-c.is-open .mfi-toggle svg{transform:rotate(180deg)}
+[data-mf="formpane"] .mfi-c .mfi-panel{position:absolute;top:calc(100% + .8rem);left:0;right:0;z-index:30;margin:0!important;padding:.4rem 0!important;
+  list-style:none!important;background:#fff;border:1px solid #ececec;border-radius:.8rem;
+  box-shadow:0 10px 15px -3px rgb(0 0 0 / .10),0 4px 6px -4px rgb(0 0 0 / .10)}
+[data-mf="formpane"] .mfi-c .mfi-panel[hidden]{display:none!important}
+[data-mf="formpane"] .mfi-c .mfi-panel li{margin:0!important;padding:0!important}
+[data-mf="formpane"] .mfi-c .mfi-panel li.mfi-all{border-bottom:1px solid #ececec;margin-bottom:.4rem!important;padding-bottom:.4rem!important}
+[data-mf="formpane"] .brxe-form .mfi-c .mfi-panel label{display:flex!important;align-items:center;gap:1.2rem;height:4.8rem;margin:0!important;padding:0 1.6rem!important;
+  font-size:1.5rem!important;font-weight:400!important;color:#171717!important;line-height:1.2!important;cursor:pointer}
+[data-mf="formpane"] .mfi-c .mfi-panel li:hover label,[data-mf="formpane"] .mfi-c .mfi-panel li.is-on label{background:#f7f7f7}
+[data-mf="formpane"] .brxe-form .mfi-c .mfi-panel input[type=checkbox]{appearance:none;-webkit-appearance:none;flex:none;width:2.2rem!important;height:2.2rem!important;
+  margin:0!important;padding:0!important;position:static!important;opacity:1!important;pointer-events:auto;
+  border:1.5px solid #8b8b8b!important;border-radius:.4rem!important;background:#fff no-repeat center/1.6rem!important;box-shadow:none!important;cursor:pointer;transition:background-color .12s,border-color .12s}
+[data-mf="formpane"] .brxe-form .mfi-c .mfi-panel li.mfi-all input[type=checkbox]{border-radius:50%!important}
+[data-mf="formpane"] .brxe-form .mfi-c .mfi-panel input[type=checkbox]:checked{background-color:#00a991!important;border-color:#00a991!important;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")!important}
+[data-mf="formpane"] .brxe-form .mfi-c .mfi-panel input[type=checkbox]:focus-visible{outline:none;box-shadow:0 0 0 3px rgb(0 169 145 / .30)!important}
+"""
+
+C_JS = r"""
+(()=>{const root=document.querySelector('.mfi-c');if(!root)return;
+const sel=root.querySelector('select'),field=root.querySelector('.mfi-field'),tags=root.querySelector('.mfi-tags'),
+ph=root.querySelector('.mfi-ph'),panel=root.querySelector('.mfi-panel'),tog=root.querySelector('.mfi-toggle'),
+boxes=[...panel.querySelectorAll('input[data-v]')],all=panel.querySelector('input[data-all]'),X=root.dataset.x;
+const setOpen=o=>{root.classList.toggle('is-open',o);tog.setAttribute('aria-expanded',o);panel.hidden=!o};
+const render=()=>{const on=boxes.filter(b=>b.checked);
+ [...sel.options].forEach(o=>o.selected=on.some(b=>b.dataset.v===o.value));
+ all.checked=on.length===boxes.length;boxes.forEach(b=>b.closest('li').classList.toggle('is-on',b.checked));
+ ph.hidden=on.length>0;tags.innerHTML='';
+ on.forEach(b=>{const t=document.createElement('span');t.className='mfi-tag';
+  t.innerHTML='<span></span><button type="button"></button>';t.firstChild.textContent=b.dataset.v;
+  const x=t.lastChild;x.innerHTML=X;x.setAttribute('aria-label','Ta bort '+b.dataset.v);
+  x.addEventListener('click',e=>{e.stopPropagation();b.checked=false;render()});tags.append(t)});
+ if(!on.length)return;
+ const more=document.createElement('span');more.className='mfi-tag mfi-more';more.hidden=true;tags.append(more);
+ const list=[...tags.querySelectorAll('.mfi-tag:not(.mfi-more)')];let n=0;
+ while(tags.scrollWidth>tags.clientWidth&&n<list.length-1){list[list.length-1-n].hidden=true;n++;more.hidden=false;more.textContent='+'+n}};
+field.addEventListener('click',()=>setOpen(panel.hidden));
+boxes.forEach(b=>b.addEventListener('change',render));
+all.addEventListener('change',()=>{boxes.forEach(b=>b.checked=all.checked);render()});
+document.addEventListener('click',e=>{if(!root.contains(e.target))setOpen(false)});
+root.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){setOpen(false);tog.focus()}});
+root.addEventListener('focusout',e=>{if(e.relatedTarget&&!root.contains(e.relatedTarget))setOpen(false)});
+addEventListener('resize',render);render();})();
 """
 
 def falt_c():
     opts = "".join(f'<option value="{n}">{n}</option>' for _, n in TJANSTER)
-    return ('<div class="form-group mfi mfi-c">'
-            '<label for="mfi-c-sel" class="required">Vad vill du ha hjälp med?</label>'
-            f'<select id="mfi-c-sel" name="intresse" required><option value="" disabled selected>Välj tjänst</option>{opts}</select></div>')
+    lis = "".join(f'<li><label><input type="checkbox" data-v="{n}">{n}</label></li>' for _, n in TJANSTER)
+    x = X_SVG.replace('"', '&quot;')
+    return (f'<div class="form-group mfi mfi-c" data-x="{x}">'
+            '<label id="mfi-c-lbl" for="mfi-c-toggle" class="required">Vad vill du ha hjälp med?</label>'
+            '<div class="mfi-ctl">'
+            f'<select name="intresse[]" multiple required tabindex="-1" aria-hidden="true">{opts}</select>'
+            '<div class="mfi-field"><span class="mfi-ph">Välj en eller flera</span><span class="mfi-tags"></span>'
+            '<button type="button" id="mfi-c-toggle" class="mfi-toggle" aria-expanded="false" aria-controls="mfi-c-panel" aria-labelledby="mfi-c-lbl">'
+            '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>'
+            '</button></div>'
+            f'<ul class="mfi-panel" id="mfi-c-panel" hidden><li class="mfi-all"><label><input type="checkbox" data-all>Välj alla</label></li>{lis}</ul>'
+            '</div></div>')
 
 FORNAMN = '<div class="form-group" role="group">\n\t\t\t\t<label for="form-field-ab2be6"'
 MEDDELANDE_LABEL = '<label for="form-field-c600d6"'
 
-def bygg(slug, titel, css, falt, fore):
+def bygg(slug, titel, css, falt, fore, js=""):
     s = CLONE
     if fore == "forst":
         i = s.index(FORNAMN)
@@ -131,6 +201,8 @@ def bygg(slug, titel, css, falt, fore):
         i = s.rindex('<div class="form-group"', 0, j)
     s = s[:i] + falt + s[i:]
     s = s.replace("</head>", f"<style id=\"mfi-{slug}\">{css}</style>\n</head>", 1)
+    if js:
+        s = s.replace("</body>", f"<script id=\"mfi-{slug}-js\">{js}</script>\n</body>", 1)
     s = re.sub(r"<title>.*?</title>", f"<title>{titel}</title>", s, count=1)
     out = ROOT / slug / "index.html"
     out.parent.mkdir(exist_ok=True)
@@ -139,4 +211,4 @@ def bygg(slug, titel, css, falt, fore):
 
 bygg("a", "A · Knapprad, flera val – kontaktformuläret", A_CSS, falt_a(), "meddelande")
 bygg("b", "B · Ikonkort, ett val – kontaktformuläret", B_CSS, falt_b(), "meddelande")
-bygg("c", "C · Rullgardin – kontaktformuläret", C_CSS, falt_c(), "meddelande")
+bygg("c", "C · Rullgardin, flera val – kontaktformuläret", C_CSS, falt_c(), "meddelande", C_JS)
