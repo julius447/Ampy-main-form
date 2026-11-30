@@ -223,6 +223,14 @@ html.ampy-cc-locked,html.ampy-cc-locked body{overflow:hidden!important;}
 [data-mf="formpane"] .mfi .options-wrapper li{display:block!important;width:100%;margin:0!important;padding:0!important;position:relative}
 [data-mf="formpane"] .mfi .options-wrapper input{position:absolute!important;opacity:0!important;width:1px!important;height:1px!important;margin:0!important;padding:0!important;pointer-events:none}
 [data-mf="formpane"] .mfi .mfi-hint{font-weight:300;color:#545454}
+/* Mobil: stegen under formuläret i stället för över (Julius 2026-11-30). Fotodelen blir
+   display:contents så att dess barn blir egna rader i kortets kolumn; fotot ligger på kortet. */
+@media (max-width:768px){
+  [data-mf="card"] [data-mf="photo"]{display:contents!important}
+  [data-mf="card"] .main-contact__info{padding:44px 20px 0;margin-bottom:36px;order:0;width:auto!important;align-self:stretch;box-sizing:border-box}
+  [data-mf="card"] [data-mf="formpane"]{order:1;width:auto!important;align-self:stretch}
+  [data-mf="card"] [data-mf="steps"]{order:2;margin:32px 20px 36px!important;width:auto!important;align-self:stretch}
+}
 
 [data-mf="formpane"] .mfi-c .mfi-ctl{position:relative}
 [data-mf="formpane"] .mfi-c select{position:absolute!important;opacity:0!important;width:1px!important;height:1px!important;pointer-events:none;left:0;bottom:0}
