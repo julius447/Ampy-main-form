@@ -137,6 +137,6 @@ def bygg(slug, titel, css, falt, fore):
     out.write_text(s, encoding="utf-8")
     print("skrev", out.relative_to(ROOT))
 
-bygg("a", "A · Knapprad, flera val – kontaktformuläret", A_CSS, falt_a(), "forst")
-bygg("b", "B · Ikonkort, ett val – kontaktformuläret", B_CSS, falt_b(), "forst")
+bygg("a", "A · Knapprad, flera val – kontaktformuläret", A_CSS, falt_a(), "meddelande")
+bygg("b", "B · Ikonkort, ett val – kontaktformuläret", B_CSS, falt_b(), "meddelande")
 bygg("c", "C · Rullgardin – kontaktformuläret", C_CSS, falt_c(), "meddelande")
